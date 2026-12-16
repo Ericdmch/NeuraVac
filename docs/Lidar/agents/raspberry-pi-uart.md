@@ -70,4 +70,4 @@ These are byte sequences, not ASCII command strings. See the [protocol specifica
 
 The LiDAR and Roomba need separate serial interfaces. Do not connect both devices to the same TX/RX pair. A practical arrangement is LiDAR on the Pi UART, Roomba on its own compatible USB serial adapter, and webcam on USB. Roomba electrical compatibility must be checked independently.
 
-Continue with [the unified sensor fusion checklist](../../todo.md) after stationary scan validation. UART support is documented here; operation on the project's actual wiring has not yet been tested.
+After stationary scan validation, continue with sensor fusion. UART operation on the project's wiring remains untested.
