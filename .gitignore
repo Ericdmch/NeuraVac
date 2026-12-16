@@ -1,23 +1,23 @@
-.venv
-.vscode
+# Local development
+.DS_Store
+.vscode/
+.venv/
+env/
+*.env
+todo.md
 
-build
-log
-install
+# ROS workspace and runtime outputs
+/build/
+/install/
+/log/
 /logs/
 /maps/
+/runs/
 
-__pycahche__
-
-*.env
-
-**/__pycache__/
-
-test
-
-env
-
-todo.md
-*.egg-info/
-
+# Python packaging and tests
+__pycache__/
+*.py[cod]
 *.egg-info
+.pytest_cache/
+.coverage
+/dist/

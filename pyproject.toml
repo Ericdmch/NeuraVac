@@ -41,19 +41,20 @@ all = [
 # is mapped explicitly. (colcon builds the same code through each package's own
 # setup.py; this file is for the pip/venv side.)
 [tool.setuptools]
-packages = ["bringup", "lidar", "neuravac_slam", "roomba", "vision", "web"]
+packages = ["bringup", "lidar", "neuravac_mapping", "neuravac_slam", "roomba", "vision", "web"]
 
 [tool.setuptools.package-dir]
 bringup = "src/bringup/bringup"
 lidar = "src/lidar/lidar"
+neuravac_mapping = "src/neuravac_mapping/neuravac_mapping"
 neuravac_slam = "src/neuravac_slam/neuravac_slam"
 roomba = "src/roomba/roomba"
 vision = "src/vision/vision"
 web = "src/web/web"
 
 [tool.setuptools.package-data]
-# Dashboard assets that live inside the web package.
+neuravac_mapping = ["templates/*.html"]
 web = ["templates/*.html", "static/*", "static/images/*"]
 
 [tool.pytest.ini_options]
-testpaths = ["src/bringup/tests", "src/web/tests"]
+testpaths = ["src/*/tests", "src/neuravac_slam/test"]

@@ -504,26 +504,39 @@ ros2 topic info /slam/map
 
 ## Testing
 
-Run the package tests after sourcing ROS:
+### Local Python tests
+
+From the repository root, use Python 3.10 or newer. These tests run without
+robot hardware. On machines without ROS 2, pytest reports how many
+ROS-dependent modules it excluded.
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[test]'
+python -m pytest -q
+```
+
+### ROS 2 tests
+
+Use a separate shell with ROS 2 and the built workspace sourced. Choose an
+unused ROS domain so test nodes stay isolated from the robot. Run from the
+repository root with pytest available to the ROS Python interpreter.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+export ROS_DOMAIN_ID=55
+python3 -m pytest -q
 colcon test --event-handlers console_direct+
 colcon test-result --verbose
 ```
 
-Run the `neuravac_mapping` unit and isolated ROS test suite (`61` tests):
+To focus on mapping or dashboard tests in that shell, select a package.
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-source ~/Neuravac/install/setup.bash
-cd ~/Neuravac/src/neuravac_mapping
-ROS_DOMAIN_ID=55 python3 -m unittest discover -s tests -p 'test_*.py' -v
-```
-
-The web package also has focused unit tests:
-
-```bash
-PYTHONPATH=src/web:$PYTHONPATH python3 -m unittest discover -s src/web/tests
+python3 -m pytest src/neuravac_mapping/tests
+python3 -m pytest src/web/tests
 ```
 
 ## Repository layout
