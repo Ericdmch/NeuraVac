@@ -9,10 +9,9 @@ USB devices are referenced by the stable /dev/neuravac_* names that
 `ros2 run bringup neuravac_udev_setup` creates, so they no longer depend on the
 order the cables were plugged in.
 
-Only one process can capture from the webcam. When vision runs it owns the
-camera and the dashboard shows the frames vision publishes on
-camera/image/compressed; with use_vision:=false the dashboard opens the webcam
-itself.
+When vision runs, it captures from the webcam or subscribes to
+vision_image_topic. The dashboard shows the frames it publishes on
+camera/image/compressed; with use_vision:=false the dashboard opens the webcam.
 """
 
 import os
@@ -25,6 +24,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument, ExecuteProcess, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 TRUE_VALUES = ('1', 'true', 'yes', 'on')
 
@@ -109,7 +109,10 @@ def launch_setup(context):
     if use_vision:
         nodes.append(Node(
             package='vision', executable='vision_node', name='vision_node',
-            parameters=[package_config('vision', 'vision_params.yaml')],
+            parameters=[package_config('vision', 'vision_params.yaml'), {
+                'camera_image_topic': ParameterValue(
+                    LaunchConfiguration('vision_image_topic'), value_type=str),
+            }],
             output='screen',
             additional_env=ros_python_environment(),
         ))
@@ -138,8 +141,10 @@ def generate_launch_description():
         DeclareLaunchArgument('use_slam', default_value='true',
                               description='Build a 2D map from LiDAR scans'),
         DeclareLaunchArgument('use_vision', default_value='true',
-                              description='Start the camera/detection node '
-                                          '(it then owns the webcam)'),
+                              description='Start the camera/detection node'),
+        DeclareLaunchArgument('vision_image_topic', default_value='',
+                              description='Raw ROS color image for vision; '
+                                          'empty uses the direct webcam'),
         DeclareLaunchArgument('use_web', default_value='true',
                               description='Start the Flask dashboard on port 5000'),
         DeclareLaunchArgument('camera_device', default_value='/dev/neuravac_camera',
