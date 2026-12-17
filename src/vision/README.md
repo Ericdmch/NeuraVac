@@ -61,6 +61,26 @@ The virtual environment needs to retain access to the ROS installation's
 `rclpy`, generated messages, and `sensor_msgs`. The Pi bundle's Ultralytics,
 NCNN, PyTorch, and OpenCV dependencies must also import from this environment.
 
+## Use color images from a ROS camera
+
+With a ROS camera driver running, supply its raw color image topic. On Jazzy,
+install `ros-jazzy-cv-bridge` or resolve the workspace dependencies with
+`rosdep` before building. Use the same floor-model bundle as with the webcam.
+
+```bash
+ros2 run vision vision_node --ros-args \
+  -p bundle_dir:=$HOME/floor-vision-pi \
+  -p camera_image_topic:=/camera/color/image_raw
+```
+
+For full bringup, pass `vision_image_topic:=/camera/color/image_raw` to
+`robot.launch.py`. Replace the example with the actual driver's topic. The node
+consumes raw `sensor_msgs/msg/Image`, converts to BGR8, and keeps the source
+timestamp and optical frame on detections and both previews. `flip_code` only
+applies to direct webcam capture. If ROS images stop arriving, the node reports
+`frame_valid: false` after the configured timeout. See the [RGB-D bringup and
+replay guide](../../docs/plans/ros2-integration.md) for the Orbbec checks.
+
 ## Run and inspect
 
 ```bash
@@ -102,6 +122,8 @@ do not prove an object is on the floor and must not directly control the robot.
 | `model_path` | empty | Optional `.pt` file or NCNN model directory override |
 | `camera_index` | `0` | OpenCV camera device index |
 | `camera_device` | empty | Camera path such as `/dev/neuravac_camera`; empty uses `camera_index` |
+| `camera_image_topic` | empty | Raw ROS color image input; empty uses direct webcam capture |
+| `camera_image_timeout_sec` | `1.0` | How long a received ROS frame can be used for inference |
 | `camera_fourcc` | `MJPG` | Camera pixel format; empty keeps the driver default |
 | `camera_width` | `1280` | Requested USB camera width |
 | `camera_height` | `720` | Requested USB camera height |

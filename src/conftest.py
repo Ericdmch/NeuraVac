@@ -17,6 +17,7 @@ if not os.environ.get("ROS_VERSION") and find_spec("rclpy") is None:
         "neuravac_slam/tests/test_scan_deskew.py",
         "roomba/tests/test_encoder_odometry.py",
         "roomba/tests/test_lift_recovery.py",
+        "vision/tests/test_ros_image_input.py",
         "web/tests/test_camera.py",
         "web/tests/test_controls.py",
         "web/tests/test_encoder_telemetry.py",

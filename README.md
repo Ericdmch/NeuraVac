@@ -569,6 +569,7 @@ in the [SCI manual](docs/Roomba/Roomba_SCI_manual.md).
 - [LiDAR documentation](docs/Lidar)
 - [Autonomous mapping status](docs/plans/autonomous-mapping-status.md)
 - [SLAM Toolbox migration](docs/plans/slam-toolbox-migration.md)
+- [ROS 2 camera integration and SLAM replay](docs/plans/ros2-integration.md)
 - [Vision package guide](src/vision/README.md)
 - [Web dashboard guide](src/web/README.md)
 - [Bringup package guide](src/bringup/README.md)

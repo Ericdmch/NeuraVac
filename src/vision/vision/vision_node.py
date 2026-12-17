@@ -6,6 +6,7 @@ import math
 import sys
 import threading
 from pathlib import Path
+from time import monotonic
 
 import rclpy
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
@@ -13,7 +14,8 @@ from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from roomba_interfaces.msg import VisionDetection, VisionDetectionArray
-from sensor_msgs.msg import CompressedImage
+from sensor_msgs.msg import CompressedImage, Image
+from std_msgs.msg import Header
 
 
 IMAGE_QOS = QoSProfile(
@@ -63,6 +65,8 @@ class VisionNode(Node):
         self.declare_parameter('model_path', '')
         self.declare_parameter('camera_index', 0)
         self.declare_parameter('camera_device', '')
+        self.declare_parameter('camera_image_topic', '')
+        self.declare_parameter('camera_image_timeout_sec', 1.0)
         self.declare_parameter('camera_fourcc', 'MJPG')
         self.declare_parameter('camera_width', 1280)
         self.declare_parameter('camera_height', 720)
@@ -100,44 +104,12 @@ class VisionNode(Node):
         if threads < 1:
             raise ValueError('threads must be at least 1')
 
+        image_topic = str(self.get_parameter('camera_image_topic').value).strip()
+        self._image_timeout = float(self.get_parameter('camera_image_timeout_sec').value)
+        if image_topic and (not math.isfinite(self._image_timeout) or self._image_timeout <= 0):
+            raise ValueError('camera_image_timeout_sec must be a finite positive number')
+
         runtime = self._load_runtime()
-        camera_index = int(self.get_parameter('camera_index').value)
-        camera_width = int(self.get_parameter('camera_width').value)
-        camera_height = int(self.get_parameter('camera_height').value)
-        if camera_index < 0 or camera_width < 1 or camera_height < 1:
-            raise ValueError('camera_index must be nonnegative and dimensions positive')
-
-        # A device path such as /dev/neuravac_camera survives the USB port
-        # changing; it is resolved on every (re)open so camera recovery after a
-        # replug picks up the new /dev/videoN. Empty means use camera_index.
-        camera_device = str(self.get_parameter('camera_device').value).strip()
-
-        # Ask for MJPEG to avoid uncompressed USB bandwidth limits and camera
-        # read timeouts. Empty keeps the driver default.
-        camera_fourcc = str(self.get_parameter('camera_fourcc').value).strip()
-        if camera_fourcc and len(camera_fourcc) != 4:
-            raise ValueError('camera_fourcc must be four characters, e.g. MJPG')
-
-        def open_camera(index):
-            if camera_device:
-                capture = runtime.cv2.VideoCapture(camera_device, runtime.cv2.CAP_V4L2)
-            else:
-                capture = runtime.cv2.VideoCapture(index, runtime.cv2.CAP_V4L2)  # Force V4L2 backend for Linux webcams
-            
-            if camera_fourcc:
-                capture.set(
-                    runtime.cv2.CAP_PROP_FOURCC,
-                    runtime.cv2.VideoWriter_fourcc(*camera_fourcc),
-                )
-            capture.set(runtime.cv2.CAP_PROP_FRAME_WIDTH, camera_width)
-            capture.set(runtime.cv2.CAP_PROP_FRAME_HEIGHT, camera_height)
-            
-            # --- CRITICAL FOR REMOVING LAG ---
-            capture.set(runtime.cv2.CAP_PROP_BUFFERSIZE, 1)
-            # ---------------------------------
-            return capture
-
-        self._camera = runtime.RecoveringCamera(camera_index, factory=open_camera)
         self._models = runtime.models
         self._device = runtime.device
         self._imgsz = runtime.imgsz
@@ -160,12 +132,24 @@ class VisionNode(Node):
             VisionDetectionArray, 'camera/detections', 10
         )
 
-        self._last_width = 0
-        self._last_height = 0
         self._frame_lock = threading.Lock()
         self._latest_frame = None
         self._camera_group = MutuallyExclusiveCallbackGroup()
         self._inference_group = MutuallyExclusiveCallbackGroup()
+        self._camera = None
+        if image_topic:
+            from cv_bridge import CvBridge, CvBridgeError
+
+            self._cv_bridge = CvBridge()
+            self._cv_bridge_error = CvBridgeError
+            self._pending_image = None
+            self._image_subscription = self.create_subscription(
+                Image, image_topic, self._receive_image, IMAGE_QOS,
+                callback_group=self._camera_group,
+            )
+            source = image_topic
+        else:
+            source = self._start_webcam(runtime)
         self._camera_timer = self.create_timer(
             1.0 / camera_publish_hz,
             self._capture_and_publish_frame,
@@ -178,13 +162,41 @@ class VisionNode(Node):
         )
         self.get_logger().info(
             f'Vision ready: model={runtime.model_path}, imgsz={self._imgsz}, '
-            f'device={self._device}, camera={camera_device or camera_index}, '
+            f'device={self._device}, camera_source={source}, '
             f'camera={camera_publish_hz:g} Hz, inference={inference_hz:g} Hz'
         )
         self.get_logger().info(
             'Publishing compressed frames, detections, and advisory actions; '
             'this node does not command the Roomba.'
         )
+
+    def _start_webcam(self, runtime):
+        camera_index = int(self.get_parameter('camera_index').value)
+        camera_width = int(self.get_parameter('camera_width').value)
+        camera_height = int(self.get_parameter('camera_height').value)
+        if camera_index < 0 or camera_width < 1 or camera_height < 1:
+            raise ValueError('camera_index must be nonnegative and dimensions positive')
+
+        camera_device = str(self.get_parameter('camera_device').value).strip()
+        camera_fourcc = str(self.get_parameter('camera_fourcc').value).strip()
+        if camera_fourcc and len(camera_fourcc) != 4:
+            raise ValueError('camera_fourcc must be four characters, e.g. MJPG')
+
+        def open_camera(index):
+            # Open the stable device path again after a replug.
+            capture = self._cv2.VideoCapture(camera_device or index, self._cv2.CAP_V4L2)
+            if camera_fourcc:
+                capture.set(
+                    self._cv2.CAP_PROP_FOURCC,
+                    self._cv2.VideoWriter_fourcc(*camera_fourcc),
+                )
+            capture.set(self._cv2.CAP_PROP_FRAME_WIDTH, camera_width)
+            capture.set(self._cv2.CAP_PROP_FRAME_HEIGHT, camera_height)
+            capture.set(self._cv2.CAP_PROP_BUFFERSIZE, 1)
+            return capture
+
+        self._camera = runtime.RecoveringCamera(camera_index, factory=open_camera)
+        return camera_device or camera_index
 
     def _load_runtime(self):
         if not self._bundle_dir.is_dir():
@@ -266,53 +278,72 @@ class VisionNode(Node):
         runtime.model_path = model_path
         return runtime
 
-    def _read_frame(self):
+    def _receive_image(self, message):
+        self._pending_image = (message, monotonic())
+
+    def _read_ros_frame(self):
+        pending = self._pending_image
+        self._pending_image = None
+        if pending is None:
+            return None
+        message, received_at = pending
+        if monotonic() - received_at > self._image_timeout:
+            return None
+        try:
+            frame = self._cv_bridge.imgmsg_to_cv2(message, desired_encoding='bgr8')
+        except (self._cv_bridge_error, ValueError, TypeError) as error:
+            self.get_logger().warning(f'Could not convert ROS camera image: {error}',
+                                      throttle_duration_sec=5.0)
+            return None
+        if frame.size == 0:
+            return None
+        return frame, message.header, received_at
+
+    def _read_webcam_frame(self):
         try:
             frame = self._camera.read()
         except Exception as error:
             self.get_logger().fatal(f'Camera stopped after recovery attempts: {error}')
-            self._publish_invalid_batch(self.get_clock().now().to_msg())
+            self._publish_invalid_batch()
             raise RuntimeError(
                 f'Camera stopped after recovery attempts: {error}'
             ) from error
 
-        stamp = self.get_clock().now().to_msg()
         if frame is None:
-            return None, stamp
+            return None
+        header = Header(stamp=self.get_clock().now().to_msg(), frame_id=self._camera_frame_id)
 
-        # --- FLIP CAMERA FRAME ---
         flip_param = self.get_parameter('flip_code').value
         if flip_param is not None and flip_param in (-1, 0, 1):
             frame = self._cv2.flip(frame, int(flip_param))
-        # -------------------------
-
-        height, width = frame.shape[:2]
-        self._last_width = width
-        self._last_height = height
-        return frame, stamp
+        return frame, header, None
 
     def _capture_and_publish_frame(self):
-        frame, stamp = self._read_frame()
-        if frame is None:
+        sample = self._read_ros_frame() if self._camera is None else self._read_webcam_frame()
+        if sample is None:
             return
+        frame, header, received_at = sample
         with self._frame_lock:
-            self._latest_frame = frame.copy()
-        image_message = self._encode_frame(frame, stamp)
+            self._latest_frame = (frame.copy(), header, received_at)
+        image_message = self._encode_frame(frame, header)
         if image_message is not None:
             self._image_pub.publish(image_message)
 
     def _process_frame(self):
         with self._frame_lock:
-            frame = None if self._latest_frame is None else self._latest_frame.copy()
-        stamp = self.get_clock().now().to_msg()
-        if frame is None:
-            self._publish_invalid_batch(stamp)
+            sample = self._latest_frame
+        if sample is None:
+            self._publish_invalid_batch()
             return
 
+        image, header, received_at = sample
+        if received_at is not None and monotonic() - received_at > self._image_timeout:
+            self._publish_invalid_batch()
+            return
+        frame = image.copy()
         height, width = frame.shape[:2]
         batch = VisionDetectionArray()
-        batch.header.stamp = stamp
-        batch.header.frame_id = self._camera_frame_id
+        batch.header = header
         batch.image_width = width
         batch.image_height = height
         batch.frame_valid = True
@@ -334,32 +365,35 @@ class VisionNode(Node):
 
         if self._annotated_pub is not None:
             annotated = self._annotate(frame, detections)
-            annotated_message = self._encode_frame(annotated, stamp)
+            annotated_message = self._encode_frame(annotated, header)
             if annotated_message is not None:
                 self._annotated_pub.publish(annotated_message)
 
         if self._observation_store is not None:
             self._observation_store.record(frame, detections)
 
-    def _publish_invalid_batch(self, stamp):
+    def _publish_invalid_batch(self):
         batch = VisionDetectionArray()
-        batch.header.stamp = stamp
+        batch.header.stamp = self.get_clock().now().to_msg()
         batch.header.frame_id = self._camera_frame_id
-        batch.image_width = self._last_width
-        batch.image_height = self._last_height
+        with self._frame_lock:
+            sample = self._latest_frame
+        if sample is not None:
+            frame, header, _ = sample
+            batch.header.frame_id = header.frame_id
+            batch.image_height, batch.image_width = frame.shape[:2]
         batch.frame_valid = False
         batch.detections = []
         self._detections_pub.publish(batch)
 
-    def _encode_frame(self, frame, stamp):
+    def _encode_frame(self, frame, header):
         options = [self._cv2.IMWRITE_JPEG_QUALITY, self._jpeg_quality]
         success, encoded = self._cv2.imencode('.jpg', frame, options)
         if not success:
             self.get_logger().warning('Could not JPEG-encode camera frame')
             return None
         message = CompressedImage()
-        message.header.stamp = stamp
-        message.header.frame_id = self._camera_frame_id
+        message.header = header
         message.format = 'jpeg'
         message.data = encoded.tobytes()
         return message
