@@ -33,6 +33,6 @@ X1,1,1,DigiKey,S9175-ND,CAD,0.99,"Check both 5 V contacts, cable and ground retu
 eFuse EN divider lower resistor,1,1,DigiKey,311-24.9KHRCT-ND,CAD,0.18,"Proposed eFuse. Verify complete application circuit, threshold values and inrush. Pricing allowance only.",https://www.digikey.com/en/products/detail/yageo/RC0603FR-0724K9L/727080
 eFuse ILIM resistor,1,1,DigiKey,311-196HRCT-ND,CAD,0.16,"Proposed eFuse. Verify complete application circuit, threshold values and inrush. Pricing allowance only.",https://www.digikey.ca/en/products/detail/yageo/RC0603FR-07196RL/727006
 eFuse dVdt capacitor,1,1,DigiKey,445-1311-1-ND,CAD,0.15,"Proposed eFuse. Verify complete application circuit, threshold values and inrush. Pricing allowance only.",https://www.digikey.ca/en/products/detail/tdk/C1608X7R1H103K080AA/513809
-U11,1,1,LCSC C2866750,TMUX1511PWR,CAD,1.03,Price allowance from DigiKey Canada. Check alternate stock and freight.,https://www.lcsc.com/product-detail/Analog-Switches-Multiplexers_Texas-Instruments-TMUX1511PWR_C2866750.html
+U11,1,1,DigiKey,296-53442-1-ND,CAD,1.03,TMUX1511PWR cut tape. Confirm stock before ordering.,https://www.digikey.ca/en/products/detail/texas-instruments/TMUX1511PWR/9954222
 "ESD1, ESD2",2,2,DigiKey,DT1452-02SO-7DICT-ND,CAD,1.50,New SOT-23 array per populated UART connector. Shunt TX and RX independently with short VSS return.,https://www.digikey.ca/en/products/detail/diodes-incorporated/DT1452-02SO-7/4747651
 "J1, J2",2,2,TME,XT30PW-M,USD,2.02,Budgeted separately in USD.,https://www.tme.com/ca/en/details/xt30pw-m/dc-power-connectors/amass/
