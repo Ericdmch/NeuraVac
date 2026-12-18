@@ -5,16 +5,19 @@ Reference per board,Fit qty for 1 board,Buy qty for 1 board,Supplier,Order code,
 "C16, C18",2,2,DigiKey,587-3170-1-ND,CAD,0.50,Retain,https://www.digikey.ca/en/products/detail/taiyo-yuden/UMK107B7474KA-TR/3194963
 C19,1,1,DigiKey,490-1407-1-ND,CAD,0.19,Retain,https://www.digikey.com/en/products/detail/murata-electronics/GRM1885C1H150JA01D/586934
 C20,1,1,DigiKey,587-MSASU168AB7105KTNA01CT-ND,CAD,0.36,Retain,https://www.digikey.ca/en/products/detail/taiyo-yuden/MSASU168AB7105KTNA01/16667705
-"C7, C8, C9, C10, C11, C12, C13, C14, C21, eFuse IN bypass",10,10,DigiKey,445-1314-1-ND,CAD,0.88,Retain,https://www.digikey.com/en/products/detail/tdk/C1608X7R1H104K080AA/567687
+"C7, C8, C9, C10, C11, C12, C13, C14, C21, C27, eFuse IN bypass",11,11,DigiKey,445-1314-1-ND,CAD,0.97,Retain,https://www.digikey.com/en/products/detail/tdk/C1608X7R1H104K080AA/567687
+CR1,1,1,DigiKey,5399-B5819WCT-ND,CAD,0.15,Retain,https://www.digikey.ca/en/products/detail/shenzhen-slkormicro-semicon-co-ltd/B5819W/26112849
 D1,1,1,DigiKey,754-2038-1-ND,CAD,0.49,Use a single 5 V indicator with R20 moved to 4.7 kΩ. Check visibility.,https://www.digikey.ca/en/products/detail/kingbright/APTD1608LSURCK/7043070
 "F1, F2",2,2,DigiKey,118-SF-2410FP800T-2CT-ND,CAD,3.56,"Candidate 8 A fast fuse. Verify pad pattern, thermal derating, interruption and clearing with actual packs.",https://www.digikey.ca/en/products/detail/bourns-inc/SF-2410FP800T-2/10059284
 J3,1,1,DigiKey,455-1707-ND,CAD,0.37,"TX and RX only, keep BRC disconnected. Check 5 V interface and enable GPIO17.",https://www.digikey.com/en/products/detail/jst-sales-america-inc/B5B-PH-K-S/926614?s=N4IgjCBcoLQdIDGUBmBDANgZwKYBoQB7KAbRABYBWSkAXQF8CYAmKUZSAFwCcBXfIqRABOOoxAxybJKky4CxSGQDMAdnKsG41kpAAjGAAcAFjADWMLGKA
 J4,1,1,DigiKey,455-1706-ND,CAD,0.30,"Check D6 cable pitch, TX/RX crossover and pin order. J4.3 goes to Pi RX and J4.4 to Pi TX.",https://www.digikey.com/en/products/detail/jst-sales-america-inc/B4B-PH-K-S-LF-SN/926613
+J5,1,1,DigiKey,455-B2B-XH-A-ND,CAD,0.15,Keep 5 V fan connector. Pin 1 is 5V_FAN and pin 2 is the switched return through U12.,https://www.digikey.ca/en/products/detail/jst-sales-america-inc/B2B-XH-A/1651045?s=N4Ig7CBcoIYE5QIwA5EGYA0IYBcmZAAcBLJAJkQE40wAWAX3qA
 L1,1,1,DigiKey,SRP1265A-3R3MCT-ND,CAD,2.22,Retain,https://www.digikey.ca/en/products/detail/bourns-inc/SRP1265A-3R3M/4876627
 Power bus eFuse,1,1,DigiKey,296-53579-1-ND,CAD,8.46,"Proposed eFuse. Verify complete application circuit, threshold values and inrush. Pricing allowance only.",https://www.digikey.ca/en/products/detail/texas-instruments/TPS259824LNRGET/10273221
-"R1, R4, R5, R6, R7, R8, R10, R12, R13, R15",10,10,DigiKey,541-10.0KHCT-ND,CAD,0.51,Scope the R1/R4 series resistors at 115200 baud. Select final values for the real cable.,https://www.digikey.lt/en/products/detail/vishay-dale/CRCW060310K0FKEA/1179924
+"R1, R4, R5, R6, R7, R8, R10, R12, R13, R15, R16",11,11,DigiKey,541-10.0KHCT-ND,CAD,0.56,Scope the R1/R4 series resistors at 115200 baud. Select final values for the real cable.,https://www.digikey.lt/en/products/detail/vishay-dale/CRCW060310K0FKEA/1179924
 R14,1,1,DigiKey,541-22.0KHCT-ND,CAD,0.16,Retain,https://www.digikey.ca/en/products/detail/vishay-dale/CRCW060322K0FKEA/1179960
-"R18, R25, R27, eFuse EN divider upper resistor",4,10,DigiKey,311-100KHRCT-ND,CAD,0.39,Retain Ten cost less than the fitted quantity at the single-unit price.,https://www.digikey.com/en/products/detail/yageo/RC0603FR-07100KL/726889
+R17,1,1,DigiKey,311-300HRCT-ND,CAD,0.16,Retain,https://www.digikey.ca/en/products/detail/yageo/RC0603FR-07300RL/724356
+"R18, R25, R27, R29, eFuse EN divider upper resistor",5,10,DigiKey,311-100KHRCT-ND,CAD,0.39,Retain Ten cost less than the fitted quantity at the single-unit price.,https://www.digikey.com/en/products/detail/yageo/RC0603FR-07100KL/726889
 R19,1,1,DigiKey,311-46.4KHRCT-ND,CAD,0.16,U13 current limit about 1.19 A nominal. Test D6 spin-up.,https://www.digikey.com/en/products/detail/yageo/RC0603FR-0746K4L/727249
 "R2, R3, R20",3,10,DigiKey,311-4.70KHRCT-ND,CAD,0.39,R20 changes from 100 kΩ to 4.7 kΩ to share the existing resistor order. Ten cost less than the fitted quantity at the single-unit price.,https://www.digikey.com/en/products/detail/yageo/RC0603FR-074K7L/727212
 R26,1,1,DigiKey,311-4.99KHRCT-ND,CAD,0.16,Retain,https://www.digikey.com/en/products/detail/yageo/RC0603FR-074K99L/727219
@@ -23,7 +26,8 @@ R28,1,1,DigiKey,311-24.3KHRCT-ND,CAD,0.16,Candidate 24.3 kΩ with 100 kΩ yields
 SW1,1,1,DigiKey,EG1903-ND,CAD,1.07,Switch controls buck enable only. Inputs stay live. Shut down before switching off.,https://www.digikey.com/en/products/detail/e-switch/EG1218/101726?s=N4IgjCBcoLQBxVAYygMwIYBsDOBTANCAPZQDa4ALBALoC%2B9QA
 "U1, U2",2,2,DigiKey,296-LM74700QDRQ1CT-ND,CAD,9.72,Keep per-pack reverse-current blocking. No guaranteed load sharing.,https://www.digikey.ca/en/products/detail/texas-instruments/LM74700QDRQ1/22106756
 U10,1,1,DigiKey,296-51661-1-ND,CAD,3.31,New X2QFN footprint and ADC software required. Retain U11 for powered-off isolation.,https://www.digikey.ca/en/products/detail/texas-instruments/TLA2024IRUGR/8106225
-U13,1,1,DigiKey,296-50417-1-ND,CAD,1.12,Keep D6 current limiting. EN tied high. Verify capacitors and fault response.,https://www.digikey.com/en/products/detail/texas-instruments/TPS25221DBVR/9356555
+U12,1,1,DigiKey,785-1000-1-ND,CAD,0.81,Retain,https://www.digikey.ca/en/products/detail/alpha-omega-semiconductor-inc/AO3400A/1855942
+"U13, U14",2,2,DigiKey,296-50417-1-ND,CAD,2.24,U13 limits LiDAR current and U14 limits fan current. Check fan startup current against R29 setting.,https://www.digikey.com/en/products/detail/texas-instruments/TPS25221DBVR/9356555
 "U3, U4",2,2,DigiKey,785-AOD66406CT-ND,CAD,3.48,"Candidate TO-252. Match gate, pack-side source and bus-side drain tab by function. Test loss and temperature.",https://www.digikey.ca/en/products/detail/alpha-omega-semiconductor-inc/AOD66406/11567436
 U5,1,1,DigiKey,296-LM61495RPHRCT-ND,CAD,11.85,Keep LM61495 and 3.3 µH pending load tests. Confirm EN undervoltage behavior and low-input headroom.,https://www.digikey.ca/en/products/detail/texas-instruments/LM61495RPHR/15853821
 U6,1,1,DigiKey,296-4708-1-ND,CAD,0.22,Retain,https://www.digikey.com/en/products/detail/texas-instruments/SN74AHCT1G125DBVR/375382
